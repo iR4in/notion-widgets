@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>进度条 · progress</title>
+<link rel="stylesheet" href="../assets/base.css">
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var t = q.get('theme');
+    if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+    if (q.get('solid') === '1') document.documentElement.setAttribute('data-solid', '');
+  })();
+</script>
+<style>
+  /* 单条进度：一块面（自带底色圆角），里面「标签 / 轨道 / 百分比」三列，
+     窄到 240 以下时标签和百分比并排、条掉到下一行（跟 lifeline 同一套断点） */
+  .card { gap: 0; padding: clamp(8px, 2vh, 16px); }
+
+  .prog {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(6px, 2.2vh, 16px);
+    width: 100%;
+    min-height: 0;
+    background: var(--surface);
+    border-radius: var(--r-lg);
+    padding: clamp(14px, 6vh, 48px) clamp(16px, 4.4vw, 44px);
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(8px, 2.2vw, 22px);
+    min-width: 0;
+  }
+
+  .lbl {
+    font-size: clamp(11px, 5vh, 28px);
+    font-weight: var(--w-body);
+    color: var(--ink-2);
+    letter-spacing: .06em;
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  /* 轨道同 lifeline：ink 45% 才到 WCAG 3:1，32% 在浅底看不见边界 */
+  .track {
+    position: relative;
+    height: clamp(6px, 3.4vh, 26px);
+    background: var(--line-strong);
+    background: color-mix(in srgb, var(--ink) 45%, transparent);
+    border-radius: 999px;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0;
+    min-width: 3px;           /* 0.7% 也要看得见 */
+    background: var(--ink);
+    border-radius: 999px;
+    transition: width .45s var(--ease);
+  }
+
+  .pct {
+    font-size: clamp(14px, 9vh, 52px);
+    font-weight: var(--w-strong);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.01em;
+    line-height: 1;
+    color: var(--ink);
+    text-align: right;
+    min-width: 3.6em;
+  }
+
+  .sub {
+    font-size: clamp(10px, 2.1vh, 15px);
+    font-weight: var(--w-body);
+    color: var(--ink-2);
+    letter-spacing: .02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 240px) {
+    .line {
+      grid-template-columns: auto auto;
+      grid-template-areas: "lbl pct" "bar bar";
+      row-gap: 4px;
+    }
+    .lbl   { grid-area: lbl; }
+    .pct   { grid-area: pct; }
+    .track { grid-area: bar; }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="prog">
+      <div class="line">
+        <span class="lbl" id="lbl"></span>
+        <span class="track"><i class="fill" id="fill"></i></span>
+        <span class="pct" id="pct">—</span>
+      </div>
+      <div class="sub" id="sub" hidden></div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+
+  // 支持两种输入：?p=62（百分比）或 ?now=32&max=52（原始数值）
+  var p;
+  if (q.has('p')) {
+    p = parseFloat(q.get('p'));
+  } else if (q.has('now') && q.has('max')) {
+    var now = parseFloat(q.get('now')), max = parseFloat(q.get('max'));
+    p = max > 0 ? now / max * 100 : 0;
+  }
+  // 同时支持 math 表达式：?calc=3/12（页面上直接改分子分母，不用算）
+  else if (q.has('calc')) {
+    var parts = q.get('calc').split('/').map(parseFloat);
+    p = parts.length === 2 && parts[1] > 0 ? parts[0] / parts[1] * 100 : 0;
+  }
+  if (!isFinite(p)) p = 0;
+  p = Math.max(0, Math.min(100, p));
+
+  var label = q.get('label') || '进度';
+  var sub = (q.get('sub') || '').trim();
+
+  document.getElementById('lbl').textContent = label;
+  document.getElementById('fill').style.width = p.toFixed(2) + '%';
+  document.getElementById('pct').textContent =
+    (p >= 99.995 ? '100' : p >= 10 ? p.toFixed(0) : p.toFixed(1)) + '%';
+  if (sub) {
+    var el = document.getElementById('sub');
+    el.hidden = false;
+    el.textContent = sub;
+  }
+})();
+</script>
+</body>
+</html>

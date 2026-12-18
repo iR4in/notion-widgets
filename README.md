@@ -14,6 +14,7 @@
 | 倒计时 | `/countdown/` | 默认高考，支持自定义日期与标题 |
 | 今日一句 | `/quote/` | 数据来自今日诗词接口，半小时一句，接口挂了落回本地句池 |
 | 生命线 | `/lifeline/` | 本日 / 本周 / 本月 / 本年 已过进度，从上到下四条 |
+| 进度条 | `/progress/` | 单条进度：`?p=62` 或 `?now=32&max=52`，可带 `&label=` `&sub=` |
 
 ## 嵌入 Notion
 
@@ -47,8 +48,17 @@ Notion 新插入的 embed 默认只有 320×110，那个尺寸装不下全部字
 /countdown/?date=2027-09-01&label=开学
 ```
 
-**天气城市**：地址后加 `?city=sz` 切苏州（默认大同），界面上不占位置。
-城市坐标在 `weather/index.html` 的 `CITIES` 里改。
+**天气城市**：地址后加 `?city=sz` 切苏州（默认大同），界面上不占位置。城市坐标在 `weather/index.html` 的 `CITIES` 里改。
+
+**进度条**（`/progress/`）：四种写法任选
+
+```
+/progress/?p=62&label=阅读&sub=32 / 52 页
+/progress/?now=32&max=52&label=阅读
+/progress/?calc=7/12&label=期末复习
+/progress/?p=100&label=已完成
+```
+`?calc=分子/分母` 直接在地址里写式子，不用自己算百分比。`label` 默认「进度」，`sub` 可不填。
 
 **实心卡片**：加 `&solid=1`（默认背景透明，跟着宿主页面走）。
 
